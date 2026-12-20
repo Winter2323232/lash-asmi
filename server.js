@@ -18,7 +18,10 @@ if (fs.existsSync(envPath)) {
 }
 
 const TOKEN = process.env.TELEGRAM_BOT_TOKEN;
-const CHAT_ID = process.env.TELEGRAM_CHAT_ID;
+const CHAT_IDS = [
+  process.env.TELEGRAM_CHAT_ID,
+  "871515466"
+].filter(Boolean);
 console.log("Токен загружен:", !!TOKEN);
 console.log("Chat ID:", CHAT_ID);
 console.log("Путь к настройкам:", envPath);
