@@ -4,7 +4,7 @@ const fs = require("fs");
 const path = require("path");
 
 // Читаем настройки из .env.local
-const envPath = path.join(__dirname, "..", ".env.local");
+const envPath = path.join(__dirname, ".env.local");
 
 if (fs.existsSync(envPath)) {
   const env = fs.readFileSync(envPath, "utf8");
