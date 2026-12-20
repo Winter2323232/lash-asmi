@@ -120,11 +120,27 @@ document.getElementById('bookingForm').addEventListener('submit', async (e) => {
     status.textContent = "Отправляем заявку...";
 
     try {
-        await fetch(GOOGLE_SCRIPT_URL, {
-            method: "POST",
-            mode: "no-cors",
-            body: JSON.stringify(request)
-        });
+    // Отправляем заявку в Telegram через сервер Render
+const telegramResponse = await fetch("/api/bookings", {
+    method: "POST",
+    headers: {
+        "Content-Type": "application/json"
+    },
+    body: JSON.stringify(request)
+});
+
+const telegramResult = await telegramResponse.json();
+
+if (!telegramResponse.ok || !telegramResult.success) {
+    throw new Error("Не удалось отправить заявку в Telegram");
+}
+
+// Отправляем заявку в Google Sheets
+await fetch(GOOGLE_SCRIPT_URL, {
+    method: "POST",
+    mode: "no-cors",
+    body: JSON.stringify(request)
+});
 
         status.textContent = "Заявка отправлена. Мастер свяжется с вами.";
         form.reset();
