@@ -92,8 +92,6 @@ const results = await Promise.all(
   })
 );
 
-if (!result.ok) {
-  throw new Error(result.description || "Telegram rejected the message");
 }
 
       res.writeHead(200, { "Content-Type": "application/json" });
