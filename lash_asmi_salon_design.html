@@ -88,7 +88,47 @@ document.getElementById('language').addEventListener('change',e=>setLanguage(e.t
 
 
 const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby-jt-RaaZFFngqKRHyMWnGFXZ4gALFKkCNw-UiLmpyi3duYqMhAbe4J-IzZ3TkfB9i3g/exec";
+const visitDate = document.getElementById('visitDate');
+const visitTime = document.getElementById('visitTime');
 
+const allTimes = ['10:00', '12:10', '14:20', '16:30'];
+
+visitDate.addEventListener('change', async () => {
+  const date = visitDate.value;
+
+  visitTime.innerHTML = '<option value="">Загрузка...</option>';
+
+  if (!date) {
+    visitTime.innerHTML =
+      '<option value="">Любое удобное</option>' +
+      allTimes.map(t => `<option value="${t}">${t}</option>`).join('');
+    return;
+  }
+
+  try {
+    const url = 'ТВОЙ_GOOGLE_APPS_SCRIPT_URL?action=booked&date='
+      + encodeURIComponent(date);
+
+    const response = await fetch(url);
+    const data = await response.json();
+
+    const booked = data.bookedTimes || [];
+
+    const available = allTimes.filter(t => !booked.includes(t));
+
+    visitTime.innerHTML =
+      '<option value="">Любое удобное</option>' +
+      available.map(t => `<option value="${t}">${t}</option>`).join('');
+
+    if (available.length === 0) {
+      visitTime.innerHTML = '<option value="">На эту дату мест нет</option>';
+    }
+
+  } catch (error) {
+    visitTime.innerHTML = '<option value="">Не удалось загрузить время</option>';
+    console.error(error);
+  }
+});
 document.getElementById('bookingForm').addEventListener('submit', async (e) => {
     e.preventDefault();
 
