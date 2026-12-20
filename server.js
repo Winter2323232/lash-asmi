@@ -69,21 +69,28 @@ const server = http.createServer(async (req, res) => {
         "🕒 Время: " + (data.time || "Любое удобное") + "\n" +
         "💬 Комментарий: " + (data.comment || "Нет");
 
-      const telegramResponse = await fetch(
-        `https://api.telegram.org/bot${TOKEN}/sendMessage`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            chat_id: chatId,
-            text: message
-          })
-        }
-      );
+const results = await Promise.all(
+  CHAT_IDS.map(async (chatId) => {
+    const telegramResponse = await fetch(
+      `https://api.telegram.org/bot${TOKEN}/sendMessage`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          chat_id: chatId,
+          text: message
+        })
+      }
+    );
 
-      const result = await telegramResponse.json();
+    const result = await telegramResponse.json();
+    console.log("Ответ Telegram:", result);
 
-console.log("Ответ Telegram:", result);
+    if (!result.ok) {
+      throw new Error(result.description);
+    }
+  })
+);
 
 if (!result.ok) {
   throw new Error(result.description || "Telegram rejected the message");
