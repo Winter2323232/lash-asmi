@@ -106,7 +106,7 @@ visitDate.addEventListener('change', async () => {
   }
 
   try {
-    const url = 'ТВОЙ_GOOGLE_APPS_SCRIPT_URL?action=booked&date='
+    const url = 'https://script.google.com/macros/s/AKfycby-jt-RaaZFFngqKRHyMWnGFXZ4gALFKkCNw-UiLmpyi3duYqMhAbe4J-IzZ3TkfB9i3g/exec'
       + encodeURIComponent(date);
 
     const response = await fetch(url);
