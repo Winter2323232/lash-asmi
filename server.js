@@ -44,7 +44,8 @@ const mimeTypes = {
 const server = http.createServer(async (req, res) => {
   if (req.method === "POST" && req.url === "/api/bookings") {
     console.log("ПОЛУЧЕНА ЗАЯВКА ОТ САЙТА");
-    if (!TOKEN || !CHAT_ID) {
+
+    if (!TOKEN || CHAT_IDS.length === 0) {
       res.writeHead(500);
       return res.end("Telegram settings are missing");
     }
@@ -53,9 +54,10 @@ const server = http.createServer(async (req, res) => {
       let body = "";
       for await (const chunk of req) {
         body += chunk;
-        if (body.length > 10000) throw new Error("Request too large");
+        if (body.length > 10000) {
+          throw new Error("Request too large");
+        }
       }
-
       const data = JSON.parse(body);
 
       const message =
