@@ -113,7 +113,7 @@ function loadBookedTimes(date) {
       reject(new Error('Ошибка подключения'));
     };
 
-    script.src = GOOGLE_SCRIPT_URL
+    script.src = https://script.google.com/macros/s/AKfycby-jt-RaaZFFngqKRHyMWnGFXZ4gALFKkCNw-UiLmpyi3duYqMhAbe4J-IzZ3TkfB9i3g/exec
       + '?action=booked'
       + '&date=' + encodeURIComponent(date)
       + '&callback=' + callbackName;
