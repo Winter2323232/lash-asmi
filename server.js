@@ -75,7 +75,7 @@ const server = http.createServer(async (req, res) => {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            chat_id: CHAT_ID,
+            chat_id: chatId,
             text: message
           })
         }
