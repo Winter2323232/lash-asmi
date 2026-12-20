@@ -18,7 +18,7 @@ if (fs.existsSync(envPath)) {
 }
 
 const TOKEN = process.env.TELEGRAM_BOT_TOKEN;
-const CHAT_IDS = [
+const CHAT_ID = [
   process.env.TELEGRAM_CHAT_ID,
   "871515466"
 ].filter(Boolean);
