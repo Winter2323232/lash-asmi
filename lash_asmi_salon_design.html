@@ -87,11 +87,40 @@ function setLanguage(lang){document.documentElement.lang=lang;document.querySele
 document.getElementById('language').addEventListener('change',e=>setLanguage(e.target.value));document.getElementById('menuBtn').addEventListener('click',()=>document.getElementById('navLinks').classList.toggle('open'));document.querySelectorAll('#navLinks a').forEach(a=>a.addEventListener('click',()=>document.getElementById('navLinks').classList.remove('open')));document.getElementById('year').textContent=new Date().getFullYear();const saved=localStorage.getItem('lashLang');if(saved&&translations[saved])setLanguage(saved);const dateInput=document.getElementById('visitDate');const today=new Date();dateInput.min=new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().split('T')[0];
 
 
-const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby-jt-RaaZFFngqKRHyMWnGFXZ4gALFKkCNw-UiLmpyi3duYqMhAbe4J-IzZ3TkfB9i3g/exec";
-const visitDate = document.getElementById('visitDate');
-const visitTime = document.getElementById('visitTime');
 
-const allTimes = ['10:00', '12:10', '14:20', '16:30'];
+function loadBookedTimes(date) {
+  return new Promise((resolve, reject) => {
+    const callbackName = 'bookingCallback_' + Date.now();
+    const script = document.createElement('script');
+
+    const timeout = setTimeout(() => {
+      delete window[callbackName];
+      script.remove();
+      reject(new Error('Не удалось загрузить время'));
+    }, 10000);
+
+    window[callbackName] = (data) => {
+      clearTimeout(timeout);
+      delete window[callbackName];
+      script.remove();
+      resolve(data);
+    };
+
+    script.onerror = () => {
+      clearTimeout(timeout);
+      delete window[callbackName];
+      script.remove();
+      reject(new Error('Ошибка подключения'));
+    };
+
+    script.src = GOOGLE_SCRIPT_URL
+      + '?action=booked'
+      + '&date=' + encodeURIComponent(date)
+      + '&callback=' + callbackName;
+
+    document.body.appendChild(script);
+  });
+}
 
 visitDate.addEventListener('change', async () => {
   const date = visitDate.value;
@@ -106,29 +135,27 @@ visitDate.addEventListener('change', async () => {
   }
 
   try {
-    const url = 'https://script.google.com/macros/s/AKfycby-jt-RaaZFFngqKRHyMWnGFXZ4gALFKkCNw-UiLmpyi3duYqMhAbe4J-IzZ3TkfB9i3g/exec'
-      + encodeURIComponent(date);
+    const data = await loadBookedTimes(date);
 
-    const response = await fetch(url);
-    const data = await response.json();
-
-    const booked = data.bookedTimes || [];
-
-    const available = allTimes.filter(t => !booked.includes(t));
-
-    visitTime.innerHTML =
-      '<option value="">Любое удобное</option>' +
-      available.map(t => `<option value="${t}">${t}</option>`).join('');
-
-    if (available.length === 0) {
-      visitTime.innerHTML = '<option value="">На эту дату мест нет</option>';
+    if (!data.success) {
+      throw new Error('Ошибка получения занятых часов');
     }
 
+    const booked = [...new Set(data.bookedTimes || [])];
+    const available = allTimes.filter(t => !booked.includes(t));
+
+    visitTime.innerHTML = available.length
+      ? '<option value="">Любое удобное</option>' +
+        available.map(t => `<option value="${t}">${t}</option>`).join('')
+      : '<option value="">На эту дату мест нет</option>';
+
   } catch (error) {
-    visitTime.innerHTML = '<option value="">Не удалось загрузить время</option>';
     console.error(error);
+    visitTime.innerHTML =
+      '<option value="">Не удалось загрузить время</option>';
   }
 });
+
 document.getElementById('bookingForm').addEventListener('submit', async (e) => {
     e.preventDefault();
 
