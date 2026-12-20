@@ -92,8 +92,6 @@ const results = await Promise.all(
   })
 );
 
-}
-
       res.writeHead(200, { "Content-Type": "application/json" });
       return res.end(JSON.stringify({ success: true }));
 
