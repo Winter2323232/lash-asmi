@@ -203,7 +203,7 @@ if (!telegramResponse.ok || !telegramResult.success) {
 }
 
 // Отправляем заявку в Google Sheets и проверяем результат
-const sheetResponse = await fetch(GOOGLE_SCRIPT_URL, {
+const sheetResponse = await fetch(https://script.google.com/macros/s/AKfycby-jt-RaaZFFngqKRHyMWnGFXZ4gALFKkCNw-UiLmpyi3duYqMhAbe4J-IzZ3TkfB9i3g/exec, {
     method: "POST",
     body: JSON.stringify(request)
 });
