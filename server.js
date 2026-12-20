@@ -22,7 +22,7 @@ const CHAT_ID = process.env.TELEGRAM_CHAT_ID;
 console.log("Токен загружен:", !!TOKEN);
 console.log("Chat ID:", CHAT_ID);
 console.log("Путь к настройкам:", envPath);
-const root = path.join(__dirname, "..");
+const root = __dirname;
 
 const mimeTypes = {
   ".html": "text/html; charset=utf-8",
