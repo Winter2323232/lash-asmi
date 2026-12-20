@@ -152,7 +152,9 @@ form.reset();
 
     } catch (error) {
         console.error(error);
-        status.textContent = "Ошибка отправки. Попробуйте ещё раз.";
+        status.textContent = error.message.includes("занято")
+        ? "Это время занято! Выберите другое время."
+        : "Ошибка отправки. Попробуйте ещё раз.";
 
     } finally {
         button.disabled = false;
