@@ -98,7 +98,7 @@ visitDate.addEventListener('input', function () {
     const day = new Date(this.value + 'T12:00:00').getDay();
 
     if (day === 4 || day === 0) {
-        alert('В четверг и воскресенье запись не осуществляется. Выберите другой день.');
+        document.getElementById('closedDayDialog').showModal();
         this.value = '';
         visitTime.innerHTML = '<option value="">Любое удобное</option>';
     }
@@ -323,5 +323,56 @@ form.reset();
         bottom: 105px !important;
     }
 }
-</style>
+.closed-modal {
+    border: none;
+    border-radius: 22px;
+    padding: 30px;
+    width: calc(100% - 40px);
+    max-width: 360px;
+    text-align: center;
+    box-shadow: 0 15px 50px rgba(0,0,0,0.2);
+    color: #35252a;
+}
+
+.closed-modal::backdrop {
+    background: rgba(20, 12, 15, 0.65);
+    backdrop-filter: blur(4px);
+}
+
+.closed-modal h3 {
+    margin: 12px 0;
+    font-size: 23px;
+}
+
+.closed-modal p {
+    color: #75656a;
+    line-height: 1.6;
+}
+
+.closed-modal button {
+    width: 100%;
+    border: none;
+    border-radius: 30px;
+    padding: 14px;
+    margin-top: 15px;
+    background: #a65368;
+    color: white;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+}
+ </style>
+<dialog id="closedDayDialog" class="closed-modal">
+    <div style="font-size:38px;">♡</div>
+    <h3>День отдыха</h3>
+    <p>
+        В четверг и воскресенье студия
+        не принимает клиентов.
+    </p>
+    <p>Пожалуйста, выберите другой день для записи.</p>
+
+    <form method="dialog">
+        <button type="submit">Понятно</button>
+    </form>
+</dialog>
 </body></html>
